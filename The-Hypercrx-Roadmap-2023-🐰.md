@@ -20,4 +20,4 @@ In [v1.9.0](https://github.com/hypertrons/hypertrons-crx/milestone/13), we will 
 
 ## Wiki tutorials
 
-A wiki page titled with "Add a feature to Hypercrx" will be well written, so more and more interested developers can involve in this repository to extend the functions of Hypercrx. Other wiki pages will also be created to introduce any subject on how to develop this browser extension.
+A wiki page titled with "Add a feature to Hypercrx" will be well written, so more and more interested developers can involve in this repository to extend the functions of Hypercrx. Other wiki pages with subjects on how to develop this browser extension will be created, too.
