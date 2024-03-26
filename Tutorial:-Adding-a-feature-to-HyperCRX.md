@@ -16,7 +16,7 @@
 准备好开发环境Node.js Yarn 配置NPM源；如何运行项目；使用Chrome X-lab账号；开发前先创建Git分之；……
 
 #### 步骤1. 为新特性创建一个目录和一个index.tsx文件
-在HyperCRX的项目中，`src/pages/ContentScripts/features`目录包含了所有特性的源码。在该目录下，每个特性都对应着一个目录，并且目录名就是特性的名称。因此，我们要为colorful-calenda这个特性创建一个同名的新目录。
+在HyperCRX的项目中，`src/pages/ContentScripts/features`目录包含了所有特性的源码。在该目录下，每个特性都对应着一个目录，并且目录名就是特性的名称。因此，我们要为colorful-calendar这个特性创建一个同名的新目录。
 
 <div align="center">
   <img width="763" alt="image" src="https://github.com/hypertrons/hypertrons-crx/assets/32434520/bca1010a-7445-45cc-a348-01a70f1b044a">
