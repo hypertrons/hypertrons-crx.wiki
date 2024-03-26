@@ -14,7 +14,10 @@
 #### 1. 为新特性创建一个目录和一个index.tsx文件
 在HyperCRX的项目中，`src/pages/ContentScripts/features`目录包含了所有特性的源码。在该目录下，每个特性都对应着一个目录，并且目录名就是特性的名称。因此，我们要为colorful-calenda这个特性创建一个同名的新目录。
 
-<img width="763" alt="image" src="https://github.com/hypertrons/hypertrons-crx/assets/32434520/bca1010a-7445-45cc-a348-01a70f1b044a">
+<div align="center">
+  <img width="763" alt="image" src="https://github.com/hypertrons/hypertrons-crx/assets/32434520/bca1010a-7445-45cc-a348-01a70f1b044a">
+</div>
+
 
 创建目录后，我们要在特性目录中创建一个名为index.tsx的新文件，所有特性的目录下都有index.tsx文件，这个文件是特性的入口文件。我们将下面代码填入文件中（对此段代码的解释会在后文中展开）：
 
@@ -51,8 +54,12 @@ import './features/colorful-calendar';
 
 在此文件中引入新特性后，需要杀掉开发进程并重新运行`yarn run start`来生成新的特性列表，原因请见[feature-loader.cjs](https://github.com/hypertrons/hypertrons-crx/blob/master/utils/features-loader.cjs)。之后，在浏览器chrome://extensions/页面中点击按钮重载HyperCRX扩展程序，然后打开HyperCRX的选项页面，你将发现colorful-calendar已经出现在特性列表中并处于启用状态：
 
-<img width="973" alt="image" src="https://github.com/hypertrons/hypertrons-crx/assets/32434520/83fbbe4f-34e6-4a07-a6e2-9394df2398de">
+<div align="center">
+  <img width="700" alt="image" src="https://github.com/hypertrons/hypertrons-crx/assets/32434520/83fbbe4f-34e6-4a07-a6e2-9394df2398de">
+</div>
 
 请再访问你的GitHub主页，并打开Chrome DevTools，如果你发现控制台中输出了“init colorful-calendar”，那么恭喜你成功迈出了第一步！
 
-<img width="1354" alt="image" src="https://github.com/hypertrons/hypertrons-crx/assets/32434520/3d4b1039-1016-4dc0-96a6-161e304980d6">
+<div align="center">
+  <img width="800" alt="image" src="https://github.com/hypertrons/hypertrons-crx/assets/32434520/3d4b1039-1016-4dc0-96a6-161e304980d6">
+</div>
