@@ -123,10 +123,120 @@ const init = async (): Promise<void> => {
 
 怎么样，很酷吧~😎不要忘了做个Commit！
 
-#### 步骤4. 提供UI交互从而使用户方便地自定义日历格子的颜色
-首先要设计UI交互，放在什么位置以什么形式呈现；然后是实现，需要用到View.tsx；需要在页面上插入新元素；需要用antd的[ColorPicker](https://ant-design.antgroup.com/components/color-picker-cn)组件；……
+#### 步骤4. 结合GitHub界面设计颜色自定义功能
+该步骤属于功能设计环节。对于复杂功能，可以尝试使用专业工具如[Figma](https://figma.com/)进行设计；对于如color-calendar这样的简单功能，语雀画板甚至是截图后涂鸦进行表达都是合适的。关键是能正确表达出你的设计，并且和其他人在Issue中交流达成一致后再开始用代码实现。
 
-#### 步骤5. 创建Pull request
+HyperCRX是为GitHub量身打造的浏览器扩展，因此设计功能时，需要考虑和GitHub原生界面自然融洽。通过什么方式让用户自定义格子颜色呢？我脑子里很快就有了主意，于是我利用截图软件和涂鸦功能表达了我的设计，如下图所示：
+
+<div align="center">
+  <img width="800" alt="image" src="https://github.com/hypertrons/hypertrons-crx/assets/32434520/6a68c960-04f3-4675-b642-016e4ad9fc26">
+</div>
+
+一图胜千言，我相信不需要额外的文字解释，大家都能get到这个功能设计。
+
+#### 步骤5. 实现颜色自定义功能
+antd的[ColorPicker](https://ant-design.antgroup.com/components/color-picker-cn)让我们无需从头实现颜色选择器组件，而只需要关注如何让5个ColorPicker替换掉日历右下角代表5个level的格子。
+
+“替换”意味着要操作DOM，那么先要利用Inspect工具检索5个格子对应的DOM元素。如下图所示，5个格子对应着5个div元素，每个div都有id，因此可以轻松利用id进行元素定位。
+
+<div align="center">
+  <img width="800" alt="image" src="https://github.com/hypertrons/hypertrons-crx/assets/32434520/6ff25da5-a945-458c-a9c5-4a5ea2635fc9">
+</div>
+
+下面是index.tsx代码（包含了必要的注释）：
+
+```typescript
+import features from '../../../../feature-manager';
+import waitFor from '../../../../helpers/wait-for';
+
+import React from 'react';
+import { render } from 'react-dom';
+import { ColorPicker } from 'antd';
+import $ from 'jquery';
+import * as pageDetect from 'github-url-detection';
+
+// import './index.scss'; // 需要引入自定义的样式来覆盖antd ColorPicker的默认样式，后面展开说明
+
+const featureId = features.getFeatureID(import.meta.url);
+
+const CALENDAR_LEVEL_COLORS = [ '#ebedf0', '#ffedf9', '#ffc3eb', '#ff3ebf', '#c70085' ];
+
+const changeLevelColor = (level: number, color: string) => {
+  const root = document.documentElement;
+  root.style.setProperty(`--color-calendar-graph-day-L${level}-bg`, color);
+};
+
+const replaceLegendToColorPicker = async (level: number, defaultColor: string) => {
+  const legendSelector = `#contribution-graph-legend-level-${level}`; // 选择器selector是用于定位DOM元素的字符串
+  await waitFor(() => $(legendSelector).length > 0); // init函数运行的时候，页面中某些元素不一定已经加载完毕，经过测试，日历图加载时机比较靠后，因此需要waitFor一下，不然后面的操作都是无用的
+  const $legend = $(legendSelector);
+  const container = $('<div></div>');
+  render(
+    <ColorPicker defaultValue={defaultColor} size="small" onChange={(color, hex) => changeLevelColor(level, hex)} />, // 选择新颜色后会调用changeLevelColor改变格子颜色
+    container[0]
+  ); // 将React组件渲染为真实的DOM元素
+  $legend.replaceWith(container); // 使用jQuery的replaceWith方法将图例格子替换为ColorPicker
+};
+
+const init = async (): Promise<void> => {
+  for (let i = 0; i < CALENDAR_LEVEL_COLORS.length; i++) {
+    changeLevelColor(i, CALENDAR_LEVEL_COLORS[i]); // 初始化时就按照给定的颜色改变日历格子的颜色
+    await replaceLegendToColorPicker(i, CALENDAR_LEVEL_COLORS[i]);
+  }
+};
+
+const restore = async () => {
+  console.log('restore colorful-calendar');
+};
+
+features.add(featureId, {
+  asLongAs: [pageDetect.isUserProfile],
+  awaitDomReady: false,
+  init,
+  restore,
+});
+```
+
+上面的代码保存后会得到如下图左边所示的结果：每个ColorPicker都很大，和GitHub原生的小格子风格迥异，总之看着不美观。这是因为antd是一套设计，它有自己的一套设计理念和风格，其暴露给开发者用于调整样式的API是有限的，所以无法通过API达到让ColorPicker变得很小的目的。
+
+<div align="center">
+  <img width="529" alt="image" src="https://github.com/hypertrons/hypertrons-crx/assets/32434520/f9f1a33d-43ca-466e-b774-c53a1e0f9d04">
+</div>
+
+只能用点黑科技，即CSS样式覆盖：使用DevTools Inspect工具检查antd ColorPicker DOM树上各级元素的样式信息，然后引入自定义的CSS样式覆盖掉需要修改的样式。下面的index.scss文件中的覆盖样式是一个半小时反复检查和尝试的结果：
+
+```scss
+.ant-color-picker-trigger {
+  min-width: 10px !important;
+  padding: 0 !important;
+  margin-right: 4px;
+  border: none !important;
+}
+
+.ant-color-picker-color-block {
+  width: 10px !important;
+  min-width: 10px !important;
+  height: 10px !important;
+}
+
+.ant-color-picker-color-block-inner {
+  width: 10px !important;
+  min-width: 10px !important;
+  height: 10px !important;
+  border-radius: 3px !important;
+}
+```
+
+样式优化后的效果如上图右边所示。整个实现过程花费了约3个小时，最终效果如下：
+
+<div align="center">
+  <img width="800" alt="image" src="https://github.com/hypertrons/hypertrons-crx/assets/32434520/40701749-f7c0-47b9-b28c-e8e9c5efe8ff">
+</div>
+
+#### 步骤6. 记住用户上次选择的颜色
+xxx
+
+#### 步骤7. 提交PR
 推送分支到origin；向upstream提PR；描述好截图录屏等；等待reviewer意见；成功合入后及时将本地master与upstream的master同步；……
 
 ## 总结
