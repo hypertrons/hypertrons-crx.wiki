@@ -229,7 +229,7 @@ features.add(featureId, {
 }
 ```
 
-样式优化后的效果如上图右边所示。整个实现过程花费了约3个小时，最终效果如下：
+保存index.scss文件后将index.tsx中的`import ./index.scss;`取消注释。样式优化后的效果如上图右边所示。整个实现过程花费了约3个小时，最终效果如下：
 
 <div align="center">
   <img width="800" alt="image" src="https://github.com/hypertrons/hypertrons-crx/assets/32434520/40701749-f7c0-47b9-b28c-e8e9c5efe8ff">
