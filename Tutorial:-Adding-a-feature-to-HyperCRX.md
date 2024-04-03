@@ -163,7 +163,11 @@ const CALENDAR_LEVEL_COLORS = [ '#ebedf0', '#ffedf9', '#ffc3eb', '#ff3ebf', '#c7
 
 const changeLevelColor = (level: number, color: string) => {
   const root = document.documentElement;
-  root.style.setProperty(`--color-calendar-graph-day-L${level}-bg`, color);
+  if (level === 0) {
+    root.style.setProperty(`--color-calendar-graph-day-bg`, color);
+  } else {
+    root.style.setProperty(`--color-calendar-graph-day-L${level}-bg`, color);
+  }
 };
 
 const replaceLegendToColorPicker = async (level: number, defaultColor: string) => {
