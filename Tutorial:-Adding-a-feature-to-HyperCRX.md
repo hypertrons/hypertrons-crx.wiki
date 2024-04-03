@@ -1,5 +1,3 @@
-> As discussed in [#548](https://github.com/hypertrons/hypertrons-crx/pull/548) and its related issues, HyperCRX adopts a specifically designed mechanism to load all of its features. The feature loading mechanism is well explained in our latest paper _[HyperCRX: A Browser Extension for Insights into GitHub Projects and Developers](https://github.com/hypertrons/hypertrons-crx/files/14752551/HyperCRX__A_Browser_Extension_for_Insights_into_GitHub_Projects_and_Developers.Camera.ready.pdf)_ which was accepted by [ICSE 2024](https://conf.researchr.org/track/icpc-2024/icpc-2024-tool-demonstration?). So in this tutorial, we will not delve into the details of the feature loading mechanism. If you have any questions about this mechanism, please read the relevant [source code](https://github.com/hypertrons/hypertrons-crx/blob/master/src/feature-manager.ts) and the paper aforenamed.
-
 ## 案例介绍
 
 在这篇教程中，你将通过一个教学案例学会如何为HyperCRX开发一个叫做colorful-calendar的新特性。这个特性用于改变GitHub用户Profile页面的日历图格子的颜色，例如从绿色改成紫色：
@@ -238,10 +236,42 @@ features.add(featureId, {
 </div>
 
 #### 步骤6. 记住用户上次选择的颜色
-xxx
+刚刚，我们实现了利用颜色选择器改变日历格子颜色，但是自定义的颜色会在页面刷新后失效。因此，我们要利用[chrome.storage.local](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/API/storage/local) API对用户的设置进行持久化。API的使用较为简单，唯一需要注意的是，storage.local的各个方法都是异步的。我们利用该API增加两个操作：在初始化时读取颜色配置、在改变颜色时更新颜色配置。代码做如下更新：
+
+```typescript
+let colors = ['#ebedf0', '#ffedf9', '#ffc3eb', '#ff3ebf', '#c70085'];
+
+const changeLevelColor = async (level: number, color: string) => {
+  const root = document.documentElement;
+  if (level === 0) {
+    root.style.setProperty(`--color-calendar-graph-day-bg`, color);
+  } else {
+    root.style.setProperty(`--color-calendar-graph-day-L${level}-bg`, color);
+  }
+  // Save to storage
+  const newColors = [...colors];
+  newColors[level] = color;
+  await chrome.storage.local.set({
+    calendar_level_colors: newColors,
+  });
+};
+
+const init = async (): Promise<void> => {
+  // Load colors from storage
+  colors =
+    (await chrome.storage.local.get('calendar_level_colors'))[
+      'calendar_level_colors'
+    ] || colors;
+
+  for (let i = 0; i < colors.length; i++) {
+    changeLevelColor(i, colors[i]);
+    replaceLegendToColorPicker(i, colors[i]);
+  }
+};
+```
 
 #### 步骤7. 提交PR
 推送分支到origin；向upstream提PR；描述好截图录屏等；等待reviewer意见；成功合入后及时将本地master与upstream的master同步；……
 
 ## 总结
-……
+在这篇Tutorial中，我们通过渐进式地完成一个demo特性colorful-calendar来熟悉HyperCRX的开发流程。
