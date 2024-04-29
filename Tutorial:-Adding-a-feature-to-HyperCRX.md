@@ -11,7 +11,7 @@
 废话不多说，让我们开始吧！
 
 #### 步骤0. 准备工作
-准备好开发环境[Node.js](https://nodejs.org/en)、Yarn（`npm install --global yarn`）、配置Yarn源（`yarn config set registry https://registry.npm.taobao.org/`）；如何运行项目（看仓库README）；使用Chrome多账户加载开发版HyperCRX或禁用商店版HyperCRX；开发前先创建Git分支；……
+准备好开发环境[Node.js](https://nodejs.org/en)、Yarn（`npm install --global yarn`）、配置Yarn源（`yarn config set registry https://registry.npm.taobao.org/`）；Fork仓库到自己的账号下并clone到本地；如何运行项目（看仓库README）；使用Chrome多账户加载开发版HyperCRX或禁用商店版HyperCRX；开发前先创建Git分支；……
 
 #### 步骤1. 为新特性创建一个目录和一个index.tsx文件
 在HyperCRX的项目中，`src/pages/ContentScripts/features`目录包含了所有特性的源码。在该目录下，每个特性都对应着一个目录，并且目录名就是特性的名称。因此，我们要为colorful-calendar这个特性创建一个同名的新目录。
