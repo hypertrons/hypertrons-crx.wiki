@@ -1,8 +1,8 @@
 ![](https://avatars.githubusercontent.com/u/57651122)
 
-Docs for Hypercrx
+Docs for HyperCRX
 =====================
 
-- [[The Hypercrx Roadmap 2023 🐰]]
+- [[The HyperCRX Roadmap 2023 🐰]]
 - [[CI--CD]]
 - [[Troubleshooting]]
